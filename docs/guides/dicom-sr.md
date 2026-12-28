@@ -195,6 +195,10 @@ Each detected SR can be dismissed.
 
 DICOM SR TID 1500 is also the standards-based path for results from outside image-AI models, with tracking identifiers for prior comparison and DICOM SEG masks for viewer highlighting. See [External Image-AI](/guides/external-image-ai).
 
+:::tip[Longitudinal lesion comparison]
+Tracking Identifier (`112039`, DCM) and Tracking Unique Identifier (`112040`, DCM) identify the same lesion across timepoints, and each measurement's `ConceptNameCodeSequence` identifies what was measured. See [Longitudinal Lesion Comparison](/guides/longitudinal-comparison) for the matching rules, metric pairing, unit conversion, and examples.
+:::
+
 ### Try import
 
 <ExampleEmbed example="dicom-sr-import" title="Interactive DICOM SR import demo" />

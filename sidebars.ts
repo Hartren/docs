@@ -39,6 +39,7 @@ const sidebars: SidebarsConfig = {
         "guides/documents-and-export",
         "guides/dicom-sr",
         "guides/external-image-ai",
+        "guides/longitudinal-comparison",
       ],
     },
     {

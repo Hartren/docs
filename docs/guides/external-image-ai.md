@@ -269,6 +269,10 @@ To edit, send the changed `itemText` (the item becomes `edited`). To reject, sen
 
 ## Prior comparison
 
+:::tip[Longitudinal lesion comparison]
+For the full matching contract, including how measurements inside a matched lesion are paired by standard coded `conceptCode`, how units are converted, and worked JSON and DICOM SR examples, see [Longitudinal Lesion Comparison](/guides/longitudinal-comparison).
+:::
+
 Prior comparison matches current and prior lesions **only** by tracking identity: by `trackingUniqueIdentifier` when both sides have one, otherwise by `trackingId`. It never guesses a match from size or location. A current lesion with no matching prior is labeled **"No prior match, confirm"**, so the radiologist decides whether it is new.
 
 - **API:** `POST /api/StructuredReport/prior-comparison` compares `priorCandidates` and `currentCandidates` (or the candidates of `priorReportId` and `currentReportId`) and returns rows with `matchStatus` (`matched` or `unmatched`), `matchedBy`, `matchLabel`, and measurement deltas (`changeValue`, `changePct`).
