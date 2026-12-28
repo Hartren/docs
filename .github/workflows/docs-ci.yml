@@ -1,0 +1,30 @@
+name: Docs CI
+
+on:
+  pull_request:
+    branches: [main, dev, release/sdk-v0]
+  # No push to main: the pull request run already built the same commit.
+  push:
+    branches: [dev, release/sdk-v0]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - name: Generate API docs and build static site (production API target)
+        env:
+          HARTREN_API_BASE_URL: https://api.hartren.com
+          HARTREN_DOCS_SITE_URL: https://docs.hartren.com
+        run: |
+          npm run gen-api
+          npm run build

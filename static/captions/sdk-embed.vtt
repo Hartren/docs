@@ -1,0 +1,20 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.900
+Add Hartren Reporting to your own viewer or web app with one npm package.
+
+00:00:04.980 --> 00:00:07.960
+Install @hartren/reporting-ui, register the hartren-reporting web component,
+
+00:00:07.980 --> 00:00:12.420
+and drop the element into your page.
+
+00:00:12.500 --> 00:00:18.900
+Reporting mounts with its own styles, ready for your study,
+with no separate report editor to build yourself.
+
+00:00:19.000 --> 00:00:20.490
+Drafts assist.
+
+00:00:20.500 --> 00:00:23.641
+The radiologist reviews, edits, and signs.

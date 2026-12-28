@@ -1,0 +1,36 @@
+{
+  "name": "hartren-docs",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "prepare-spec": "node scripts/prepare-spec.mjs",
+    "gen-api": "npm run prepare-spec && docusaurus clean-api-docs all && docusaurus gen-api-docs all",
+    "build": "npm run gen-api && docusaurus build",
+    "build:prod": "HARTREN_API_BASE_URL=https://api.hartren.com HARTREN_DOCS_SITE_URL=https://docs.hartren.com npm run gen-api && HARTREN_API_BASE_URL=https://api.hartren.com HARTREN_DOCS_SITE_URL=https://docs.hartren.com docusaurus build",
+    "clear": "docusaurus clear",
+    "typecheck": "tsc",
+    "sync-example-code": "node scripts/sync-example-code.mjs"
+  },
+  "dependencies": {
+    "@docusaurus/core": "^3.10.2",
+    "@docusaurus/faster": "^3.10.2",
+    "@docusaurus/preset-classic": "^3.10.2",
+    "@mdx-js/react": "^3.1.1",
+    "clsx": "^2.1.1",
+    "docusaurus-plugin-openapi-docs": "^5.3.0",
+    "docusaurus-theme-openapi-docs": "^5.3.0",
+    "prism-react-renderer": "^2.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "webpack": "^5.113.0"
+  },
+  "devDependencies": {
+    "@docusaurus/module-type-aliases": "^3.10.2",
+    "@docusaurus/tsconfig": "^3.10.2",
+    "@docusaurus/types": "^3.10.2",
+    "typescript": "~5.8.3"
+  }
+}
