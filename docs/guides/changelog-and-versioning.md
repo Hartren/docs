@@ -40,6 +40,11 @@ Every error response from the public API uses `Content-Type: application/problem
 
 ## Changelog
 
+### 2026-12-28
+
+- `@hartren/reporting-ui@0.4.2`: the report preview formatting toolbar is shown by default, field labels are locked so they cannot be deleted while typing in a field, and prior lesion comparison shows suggested prior matches with **Link to prior**, **Not a match**, and **Unlink** actions plus a manual **Link to prior…** picker. DICOM SR TID 1500 import keeps the structured Finding Site coded concept as `findingSiteCode`.
+- `@hartren/ohif-reporting-extension@0.3.2`, released together with `@hartren/ohif-assistant-extension@0.3.2` and `@hartren/ohif-reporting-mode@0.3.2`: suggested prior matches and manual Link to prior in Report data, a resizable docked Reporting panel, DICOM SR model provenance and slice and segment references, an optional `noticeBanner`, the two-study compare layout with linked slice scrolling, and the formatting toolbar shown by default with locked field labels.
+
 ### 2026-12-26
 
 - `@hartren/assistant-js@4.0.2`: turning the Assistant off with `enable(false)` now stops listening and speaking, `AssistantWidgetResult.result` is required, and the README describes semantic versioning.
