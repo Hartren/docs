@@ -36,6 +36,10 @@ Drafts assist; a human clinician reviews and signs every report. Hartren is HIPA
   </div>
 </div>
 
+:::tip[New: Longitudinal lesion comparison]
+Hartren **Reporting** matches lesions across current and prior studies by their DICOM SR TID 1500 tracking identifiers, and pairs each measurement by its standard coded concept (`conceptCode`) with automatic unit conversion. It works the same way in the OHIF viewer, embedded widgets, and the headless API, and never guesses a match. [Read the Longitudinal Lesion Comparison guide](/guides/longitudinal-comparison).
+:::
+
 New to the API? The [Quickstart](/guides/quickstart) takes you from a Sandbox key to your first generated report draft, and explains how `session` IDs work.
 
 ## Playground vs. Sandbox vs. Production
@@ -72,7 +76,7 @@ The [Hartren SDK examples](https://github.com/Hartren/sdk-examples) are runnable
 - **[Adapter Guide](/guides/adapter)** — Implement `ViewerAdapter` to connect your viewer's study context, current image, and measurements.
 - **[Launch Context](/guides/launch-context)** — Pass study identifiers via URL parameters or the versioned `postMessage` embed envelope.
 - **[Keys & Auth](/guides/keys-and-auth)** — Sandbox and Production keys, token exchange, OAuth 2.0, and browser session handling with `@hartren/auth`.
-- **[FHIRcast & SMART-on-FHIR](/guides/fhircast-and-smart)**, **[HL7 v2 & Orders](/guides/hl7-and-orders)**, **[Assistant & Audio Transcription](/guides/assistant-and-transcription)**, **[Documents & Export](/guides/documents-and-export)**, **[DICOM SR Export & Import](/guides/dicom-sr)**, **[External Image-AI](/guides/external-image-ai)** — Platform integration guides.
+- **[FHIRcast & SMART-on-FHIR](/guides/fhircast-and-smart)**, **[HL7 v2 & Orders](/guides/hl7-and-orders)**, **[Assistant & Audio Transcription](/guides/assistant-and-transcription)**, **[Documents & Export](/guides/documents-and-export)**, **[DICOM SR Export & Import](/guides/dicom-sr)**, **[External Image-AI](/guides/external-image-ai)**, **[Longitudinal Lesion Comparison](/guides/longitudinal-comparison)** — Platform integration guides.
 - **[API Reference](/api/hartren-api)** — Interactive reference for the public REST endpoints with request/response examples and try-it support.
 - **[Changelog & Versioning](/guides/changelog-and-versioning)** — Dated API versioning (`Hartren-Version`), RFC 9457 error handling, and request IDs.
 - **[Security & Partner Terms](/guides/security-and-partner-terms)** — Compliance posture and partner terms.

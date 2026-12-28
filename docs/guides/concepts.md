@@ -16,6 +16,7 @@ Hartren is organized around two product capabilities: **Reporting** and **Assist
 - **Draft Generation (`/api/StructuredReport/Generate`)**: Combines a template with the current report items to produce a structured draft.
 - **Derived Sections (`/api/StructuredReport/Derive`)**: Generates an impression, recommendation, or summary from current report content without mutating the stored report.
 - **DICOM SR (`/api/StructuredReport/DicomSr`)**: Exports a report as a TID 1500 DICOM Structured Report. See [DICOM SR Export & Import](/guides/dicom-sr).
+- **Longitudinal Lesion Comparison (`/api/StructuredReport/prior-comparison`)**: Matches current and prior lesions by DICOM tracking identifiers and pairs measurements by standard coded concepts. See [Longitudinal Lesion Comparison](/guides/longitudinal-comparison).
 
 Drafts assist; a human clinician reviews and signs every report.
 
