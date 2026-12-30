@@ -41,7 +41,7 @@ The request body is:
 
 `metadata` accepts `studyInstanceUid`, `accessionNumber`, `patientName`, `patientId`, `patientBirthDate`, `patientSex`, `studyDate`, `studyTime`, `studyDescription`, `frameOfReferenceUid`, `sopClassUids` (a map of referenced SOP Instance UID to SOP Class UID), `seriesInstanceUids` and `frameOfReferenceUids` (maps keyed by SOP Instance UID).
 
-The export needs a valid Study Instance UID, from the report or from `metadata.studyInstanceUid`. Without one, both export endpoints return `400` with the error `study_instance_uid_required`.
+The export needs a valid Study Instance UID, from the report, or from a measurement's Study UID, before falling back to `metadata.studyInstanceUid`. Without one, both export endpoints return `400` with the error `study_instance_uid_required`.
 
 The response is the binary file. Response headers:
 
