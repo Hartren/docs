@@ -1,6 +1,7 @@
 import type { Config } from "@docusaurus/types";
 import type * as Preset from "@docusaurus/preset-classic";
 import type * as OpenApiPlugin from "docusaurus-plugin-openapi-docs";
+import searchPlugin, { type SearchPluginOptions } from "./plugins/search";
 
 const siteUrl = (process.env.HARTREN_DOCS_SITE_URL || "https://docs.hartren.com").trim().replace(/\/+$/, "");
 
@@ -51,6 +52,13 @@ const config: Config = {
           } satisfies OpenApiPlugin.Options,
         },
       },
+    ],
+    [
+      searchPlugin,
+      {
+        openApiSpec: "specs/.generated/hartren-public-openapi.build.json",
+        apiDocDirectory: "api",
+      } satisfies SearchPluginOptions,
     ],
   ],
 
