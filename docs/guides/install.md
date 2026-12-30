@@ -129,11 +129,11 @@ Point the SDK at `https://api.hartren.com`. The same host serves Sandbox and Pro
 
 | Package | Current SDK release |
 |---|---|
-| `@hartren/reporting` | `0.3.0` (Hartren Commercial SDK License) |
-| `@hartren/reporting-ui` | `0.4.2` (Apache-2.0) |
+| `@hartren/reporting` | `0.4.0` (Hartren Commercial SDK License) |
+| `@hartren/reporting-ui` | `0.5.0` (Apache-2.0) |
 | `@hartren/assistant-js` | `4.0.2` (Hartren Commercial SDK License) |
 | `@hartren/auth` | `0.3.2` (Hartren Commercial SDK License) |
-| `@hartren/ohif-reporting-extension`, `@hartren/ohif-assistant-extension`, `@hartren/ohif-reporting-mode` | `0.3.2` (MIT) |
+| `@hartren/ohif-reporting-extension`, `@hartren/ohif-assistant-extension`, `@hartren/ohif-reporting-mode` | `0.4.0` (MIT) |
 
 See [SDK Architecture](/guides/architecture) for package boundaries and [Changelog & Versioning](/guides/changelog-and-versioning) for release history.
 
