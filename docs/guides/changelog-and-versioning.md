@@ -40,6 +40,12 @@ Every error response from the public API uses `Content-Type: application/problem
 
 ## Changelog
 
+### 2026-12-30
+
+- `@hartren/reporting@0.4.1`: added `missing-indication`, `unanswered-indication`, and `missing-comparison` to `ReportCheckCategory`, shared per-category Report Check status helpers (`parseReportCheckResult`, `summarizeReportCheckCategories`), and shared export header metadata/HTML helpers (`ExportHeaderConfig`, `resolveExportHeaderMetadata`, `renderExportHeaderHtml`, `injectExportHeaderIntoHtml`) plus optional `header` and `studyMetadata` fields on the report model.
+- `@hartren/reporting-ui@0.5.1`: added an expandable per-category Report Check breakdown (`Show categories` / `Hide categories`) with `missing-indication`, `unanswered-indication`, and `missing-comparison` support, configurable `exportHeader` on PDF, HTML, and print exports, updated default template Impression guidance, and improved light-theme contrast in the Report Check breakdown.
+- `@hartren/ohif-reporting-extension@0.4.1`, released together with `@hartren/ohif-assistant-extension@0.4.1` and `@hartren/ohif-reporting-mode@0.4.1`: added the expandable per-category Report Check breakdown, optional `window.config.hartren.reporting.exportHeader` support for PDF/HTML/print exports, an opt-in v1 `postMessage` host bridge (`playgroundBridge`) with passive spotlight ring and `data-tour` landmarks, removed the split-button chevron dot badge, and fixed Report preview Copy button alignment, contextual toolbar focus handling, plain field deletion, Generate pending indicator, and linked measurement Key image updates.
+
 ### 2026-12-29
 
 - `@hartren/reporting@0.4.0`: FHIRcast content sharing keeps the hub measurements saved in a report when it is reopened, and `FhircastSession.hubReferencesFor(study)` and `hubReferencesOf(context)` return the patient and ImagingStudy references the hub used for the followed study, so they can be saved with a report created for it.
