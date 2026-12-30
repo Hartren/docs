@@ -74,6 +74,9 @@ const config: Config = {
         { type: "doc", docId: "guides/concepts", label: "Guides", position: "left" },
         { type: "doc", docId: "api/hartren-api", label: "API Reference", position: "left" },
         { type: "doc", docId: "guides/changelog-and-versioning", label: "Changelog", position: "left" },
+        { href: "https://www.hartren.com", label: "Hartren", position: "right" },
+        { href: "https://www.hartren.com/playground", label: "Playground", position: "right" },
+        { href: "https://www.hartren.com/demos", label: "Demos", position: "right" },
       ],
     },
     footer: {
