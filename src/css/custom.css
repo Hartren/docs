@@ -211,3 +211,43 @@ html[data-theme='dark'] .example-embed__toggle:hover {
     justify-content: flex-start;
   }
 }
+
+/* Keep documentation, main-site links, and search on separate rows when
+   a desktop navbar cannot fit all controls on one line. */
+@media (min-width: 997px) and (max-width: 1399px) {
+  :root:not(#\#):not(#\#) {
+    --ifm-navbar-height: 6.5rem;
+  }
+
+  .theme-layout-navbar > .navbar__inner:not(#\#):not(#\#) {
+    align-content: center;
+    row-gap: 0.25rem;
+  }
+
+  .theme-layout-navbar .theme-layout-navbar-left:not(#\#):not(#\#),
+  .theme-layout-navbar .theme-layout-navbar-right:not(#\#):not(#\#) {
+    flex: 0 0 100%;
+  }
+
+  .theme-layout-navbar .navbar__brand:not(#\#):not(#\#) {
+    flex-shrink: 0;
+  }
+
+  .theme-layout-navbar .navbar__item:not(#\#):not(#\#) {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1400px) {
+  .theme-layout-navbar .navbar__brand:not(#\#):not(#\#) {
+    flex-shrink: 0;
+  }
+
+  .theme-layout-navbar .navbar__item:not(#\#):not(#\#) {
+    white-space: nowrap;
+  }
+
+  .theme-layout-navbar:not(#\#):not(#\#) {
+    --ifm-navbar-item-padding-horizontal: 0.625rem;
+  }
+}
