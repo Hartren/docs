@@ -59,6 +59,40 @@ Configure all Hartren OHIF extension options under `window.config.hartren`:
 | `reporting` | `{ measurementSync?, dicomSr?: { stowRsUrl? }, showJumpBar? }` | `{ measurementSync: true, showJumpBar: false }` | same | Reporting panel options: tracked measurement sync, optional DICOM SR STOW-RS endpoint, and section jump bar. |
 | `labels` | `{ signDisabledReason?, signedBannerText?, startNewReportLabel? }` | built-in defaults | same | Optional UI label overrides for disabled-Sign tooltip and signed-report banner. |
 
+#### Reporting panel presentation (`window.config.hartren.reporting.presentation`)
+
+Optional choices for the Reporting panel's layout and shared styles. Unknown or invalid values use the default.
+
+| Key | Purpose | Default |
+|---|---|---|
+| `formattingToolbar` | `'contextual'` floats the formatting toolbar beside the field being edited. `'pinned'` keeps it in a row above the report. | `'contextual'` |
+| `expandedLayout` | Layout each expansion of the panel starts in: `'single'` or `'split'`. | `'single'` |
+| `showLayoutControls` | Whether the expanded header offers Single view and Split view. | `true` |
+| `splitMinWidth` | Below this panel width (px), split view falls back to a single view. | `640` |
+| `narrowPanelWidth` | Below this panel width (px), Check report collapses to an icon and jumping to a section collapses the results. | `420` |
+| `notices` | `'shared'` shows one notice with the rest behind +N. `'stacked'` lists every notice. | `'shared'` |
+| `autoOpenOrderDetails` | Whether order details open by themselves when an order needs attention. | `true` |
+| `fhircastStatus` | Where normal FHIRcast status shows: `'header'` or `'notice'`. Warnings always use the notice row. | `'header'` |
+| `saveStatus` | Whether the save state sits inside the status chip (`'chip'`) or beside it (`'separate'`). | `'chip'` |
+| `templatePicker` | `'popover'` or a native `'select'`. | `'popover'` |
+| `autoOptions` | Auto-generate and Auto-check in split-button menus (`'menu'`) or beside their buttons (`'inline'`). | `'menu'` |
+| `stalePreview` | An out-of-date preview shown on Generate/Update (`'button'`) or in a row above the footer (`'hint'`). | `'button'` |
+| `dicomSrLoadedDismissMs` | How long (ms) a loaded DICOM SR entry stays in its banner. `0` keeps it. | `4000` |
+| `reportCheckResults` | Where Report Check results show: `'drawer'`, `'popover'` or `'inline'`. | `'drawer'` |
+| `reportCheckMaxHeight` | Largest share (percent, 10 to 100) of the panel height the results take. | `35` |
+| `signedPresentation` | `'compact'` shows a lock in the Assistant bar, the signed message in place of the chat input, and a signed footer. `'banner'` keeps the earlier banners. | `'compact'` |
+| `theme` | Overrides of panel styles: `panel`, `header`, `data`, `preview`, `text`, `muted`, `line`, `accent`, `onAccent`, `warning`, `danger`, `paper`, `paperInk`, `radius`, `controlHeight`, `sidePadding`, `sectionGap`. | `{}` |
+
+```js
+window.config = {
+  hartren: {
+    reporting: {
+      presentation: { expandedLayout: "split", reportCheckResults: "drawer" },
+    },
+  },
+};
+```
+
 Any option explicitly set on `window.config.hartren` overrides the preset default. Legacy top-level keys (`hartrenApiUrl`, `ohifBaseUrl`, `hartrenAuthHostOrigins`, `window.config.reporting.*`, and the `?playground=1` query parameter) remain supported as deprecated fallbacks.
 
 ```js
@@ -95,11 +129,11 @@ Point the SDK at `https://api.hartren.com`. The same host serves Sandbox and Pro
 
 | Package | Current SDK release |
 |---|---|
-| `@hartren/reporting` | `0.3.0` (Hartren Commercial SDK License) |
-| `@hartren/reporting-ui` | `0.4.2` (Apache-2.0) |
+| `@hartren/reporting` | `0.4.0` (Hartren Commercial SDK License) |
+| `@hartren/reporting-ui` | `0.5.0` (Apache-2.0) |
 | `@hartren/assistant-js` | `4.0.2` (Hartren Commercial SDK License) |
 | `@hartren/auth` | `0.3.2` (Hartren Commercial SDK License) |
-| `@hartren/ohif-reporting-extension`, `@hartren/ohif-assistant-extension`, `@hartren/ohif-reporting-mode` | `0.3.2` (MIT) |
+| `@hartren/ohif-reporting-extension`, `@hartren/ohif-assistant-extension`, `@hartren/ohif-reporting-mode` | `0.4.0` (MIT) |
 
 See [SDK Architecture](/guides/architecture) for package boundaries and [Changelog & Versioning](/guides/changelog-and-versioning) for release history.
 

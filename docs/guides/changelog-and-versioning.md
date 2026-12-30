@@ -40,6 +40,12 @@ Every error response from the public API uses `Content-Type: application/problem
 
 ## Changelog
 
+### 2026-12-29
+
+- `@hartren/reporting@0.4.0`: FHIRcast content sharing keeps the hub measurements saved in a report when it is reopened, and `FhircastSession.hubReferencesFor(study)` and `hubReferencesOf(context)` return the patient and ImagingStudy references the hub used for the followed study, so they can be saved with a report created for it.
+- `@hartren/reporting-ui@0.5.0`: Report Check with flags for synced measurements that no finding references, an on-demand **Check report** action and an optional **Auto-check before Sign** preference; automatic template recommendation with a **Suggested** section and a dismissible suggestion banner on new reports; AI content highlights in the report preview; and an optional `composerReplacement` for `AssistantChat`. A report created for a study opened through FHIRcast stores the Study Instance UID, and DICOM SR import keeps Finding Site codes and measurement geometry.
+- `@hartren/ohif-reporting-extension@0.4.0`, released together with `@hartren/ohif-assistant-extension@0.4.0` and `@hartren/ohif-reporting-mode@0.4.0`: Reporting panel presentation options, Single view and Split view, Report Check, template recommendation, AI content highlights, a contextual formatting toolbar, a compact header with one notice row, the signed-report presentation, and OHIF Viewer 3.14 compatibility.
+
 ### 2026-12-28
 
 - `@hartren/reporting-ui@0.4.2`: the report preview formatting toolbar is shown by default, field labels are locked so they cannot be deleted while typing in a field, and prior lesion comparison shows suggested prior matches with **Link to prior**, **Not a match**, and **Unlink** actions plus a manual **Link to prior…** picker. DICOM SR TID 1500 import keeps the structured Finding Site coded concept as `findingSiteCode`.

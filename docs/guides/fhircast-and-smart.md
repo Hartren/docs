@@ -120,6 +120,19 @@ curl -sS -X POST "$HARTREN_API/api/Fhircast/Drive" \
 
 The response reports the hub's status code, for example `{ "hubStatus": 202 }`.
 
+## Reports created from a hub event
+
+When Reporting creates a report for a study opened through FHIRcast, it stores the study's Study Instance UID on the report. The Study Instance UID is sent as the session `clientId` of `POST /api/sessions`, and the API stores it as the report's StudyID. Reopening that report from the reports list can then tell the hub which study is open. A host can do the same for its own case with `autoCreateSession.studyUid`. A Study Instance UID with a leading-zero component is not treated as a study UID.
+
+The report is also saved with the patient and ImagingStudy references the hub used in its event:
+
+- In `@hartren/reporting/fhircast`, `FhircastSession.hubReferencesFor(study)` returns the references the hub used for the followed study, and `hubReferencesOf(context)` reads them from an event context. Only `Patient/<id>` and `ImagingStudy/<id>` are kept. When the context's patient entry and the study's subject name different patients, no patient reference is captured. The `captureReferences` session option turns capture off, and starting the session again clears the references of the earlier connection.
+- `POST /api/sessions` accepts an optional `fhircastReferences` object (`hubId`, `patientReference`, `imagingStudyReference`) and saves it on the new report.
+- When a report has no HL7 patient, `DiagnosticReport-open` and `DiagnosticReport-close` sent through `POST /api/Fhircast/Drive` to the same hub carry those saved references. The saved references are reused only when the report's StudyID and the event's Study Instance UID are both present and equal. When confirmed HL7 orders name conflicting patients, the event is sent without a patient. Events for reports with an HL7 patient are unchanged.
+- The server setting `Fhircast:ReuseHubReferences` controls reuse. It is on by default; `false` turns it off.
+
+Reopening a report keeps the hub measurements saved in it. A reconcile removes only measurements seen in the current anchor's content since the report opened; an explicit removal while the report is open still applies.
+
 ## SMART-on-FHIR launch
 
 For a confidential hub, Hartren completes the SMART-on-FHIR authorization code exchange on the server, so the hub's client credentials stay server-side.

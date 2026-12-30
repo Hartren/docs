@@ -6312,13 +6312,126 @@
         }
       }
     },
+    "/api/StructuredReport/CheckReport": {
+      "post": {
+        "tags": [
+          "StructuredReport"
+        ],
+        "summary": "Check a report for possible issues",
+        "description": "Advisory-only review of the stored report for possible contradictions, laterality conflicts, missed findings, missed synced measurements, and impression gaps. Cached per report content hash; never modifies the report.",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "structuredReportId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "502": {
+            "description": "Server Error"
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "checkedVersion": "a1b2c3d4e5f67890",
+                  "items": [
+                    {
+                      "id": "rc-1",
+                      "category": "laterality",
+                      "severity": "warning",
+                      "summary": "Dictated left renal lesion appears as right in the draft.",
+                      "quote": "2.1 cm right renal lesion",
+                      "section": "FINDINGS"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/StructuredReport/DicomSr": {
       "post": {
         "tags": [
           "StructuredReport"
         ],
         "summary": "Export report as DICOM SR (TID 1500)",
-        "description": "Generates a DICOM Comprehensive 3D SR (TID 1500 Measurement Report) .dcm file for download or client-side viewer displaySet hydration. Read-only; never signs the report. See the [DICOM SR guide](/guides/dicom-sr).",
+        "description": "Generates a DICOM Comprehensive 3D SR (TID 1500 Measurement Report) .dcm file for download. Read-only; never signs the report. Measurements are written as 2D SCOORD on their source image when available, otherwise as SCOORD3D with a Frame of Reference UID, otherwise as an image reference. Image references are included only when their SOP Class UID and Series Instance UID are known. Returns 400 with error study_instance_uid_required when neither the report nor metadata.studyInstanceUid has a valid Study Instance UID.",
         "parameters": [
           {
             "name": "session",
@@ -6335,7 +6448,19 @@
                 "$ref": "#/components/schemas/DicomSrExportRequest"
               },
               "example": {
-                "structuredReportId": "rep-example-001"
+                "structuredReportId": "rep-example-001",
+                "metadata": {
+                  "studyInstanceUid": "1.2.826.0.1.3680043.10.511.3.1001",
+                  "sopClassUids": {
+                    "1.2.826.0.1.3680043.10.511.3.1003": "1.2.840.10008.5.1.4.1.1.2"
+                  },
+                  "seriesInstanceUids": {
+                    "1.2.826.0.1.3680043.10.511.3.1003": "1.2.826.0.1.3680043.10.511.3.1002"
+                  },
+                  "frameOfReferenceUids": {
+                    "1.2.826.0.1.3680043.10.511.3.1003": "1.2.826.0.1.3680043.10.511.3.1004"
+                  }
+                }
               }
             },
             "text/json": {
@@ -6343,7 +6468,19 @@
                 "$ref": "#/components/schemas/DicomSrExportRequest"
               },
               "example": {
-                "structuredReportId": "rep-example-001"
+                "structuredReportId": "rep-example-001",
+                "metadata": {
+                  "studyInstanceUid": "1.2.826.0.1.3680043.10.511.3.1001",
+                  "sopClassUids": {
+                    "1.2.826.0.1.3680043.10.511.3.1003": "1.2.840.10008.5.1.4.1.1.2"
+                  },
+                  "seriesInstanceUids": {
+                    "1.2.826.0.1.3680043.10.511.3.1003": "1.2.826.0.1.3680043.10.511.3.1002"
+                  },
+                  "frameOfReferenceUids": {
+                    "1.2.826.0.1.3680043.10.511.3.1003": "1.2.826.0.1.3680043.10.511.3.1004"
+                  }
+                }
               }
             },
             "application/*+json": {
@@ -6351,47 +6488,32 @@
                 "$ref": "#/components/schemas/DicomSrExportRequest"
               },
               "example": {
-                "structuredReportId": "rep-example-001"
+                "structuredReportId": "rep-example-001",
+                "metadata": {
+                  "studyInstanceUid": "1.2.826.0.1.3680043.10.511.3.1001",
+                  "sopClassUids": {
+                    "1.2.826.0.1.3680043.10.511.3.1003": "1.2.840.10008.5.1.4.1.1.2"
+                  },
+                  "seriesInstanceUids": {
+                    "1.2.826.0.1.3680043.10.511.3.1003": "1.2.826.0.1.3680043.10.511.3.1002"
+                  },
+                  "frameOfReferenceUids": {
+                    "1.2.826.0.1.3680043.10.511.3.1003": "1.2.826.0.1.3680043.10.511.3.1004"
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "The DICOM Part 10 SR file, as an attachment.",
+            "description": "Success",
             "content": {
               "application/dicom": {
                 "schema": {
-                  "type": "string",
-                  "format": "binary"
+                  "type": "object"
                 },
                 "example": "<binary DICOM Part 10 TID 1500 SR>"
-              }
-            },
-            "headers": {
-              "Content-Disposition": {
-                "description": "Attachment file name: hartren-sr-<yyyyMMdd-HHmm>.dcm, or hartren-sandbox-sr-<yyyyMMdd-HHmm>.dcm in the Sandbox.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "X-Hartren-DicomSr-SopInstanceUid": {
-                "description": "SOP Instance UID of the generated SR.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "X-Hartren-DicomSr-SeriesInstanceUid": {
-                "description": "Series Instance UID of the generated SR.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "X-Hartren-Sandbox": {
-                "description": "true when the SR carries the Sandbox watermark, otherwise false.",
-                "schema": {
-                  "type": "string"
-                }
               }
             }
           },
@@ -7063,13 +7185,270 @@
         }
       }
     },
+    "/api/StructuredReport/prior-comparison/link": {
+      "post": {
+        "tags": [
+          "StructuredReport"
+        ],
+        "summary": "Record a prior-lesion link decision",
+        "description": "Records a clinician's explicit prior-link decision for one current lesion on a stored report: 'linked' confirms a suggested or manually chosen prior lesion, 'notAMatch' rejects a suggestion, and 'unlink' removes the decision. Returns the report's prior comparison after the change. Refused on a signed report (409).",
+        "parameters": [
+          {
+            "name": "session",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorLesionLinkRequest"
+              },
+              "example": {
+                "reportId": "rep-example-001",
+                "currentItemId": "c1",
+                "decision": "linked",
+                "priorCandidateId": "p1"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorLesionLinkRequest"
+              },
+              "example": {
+                "reportId": "rep-example-001",
+                "currentItemId": "c1",
+                "decision": "linked",
+                "priorCandidateId": "p1"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriorLesionLinkRequest"
+              },
+              "example": {
+                "reportId": "rep-example-001",
+                "currentItemId": "c1",
+                "decision": "linked",
+                "priorCandidateId": "p1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorComparisonResponse"
+                },
+                "example": {
+                  "rows": [
+                    {
+                      "currentCandidateId": "c1",
+                      "priorCandidateId": "p1",
+                      "label": "RUL nodule",
+                      "trackingId": "NEW-1",
+                      "matchStatus": "matched",
+                      "matchedBy": "manualLink",
+                      "matchLabel": "Matched",
+                      "priorValue": 10,
+                      "currentValue": 12.5,
+                      "unit": "mm",
+                      "changeValue": 2.5,
+                      "changePct": 25,
+                      "measurements": [
+                        {
+                          "name": "diameter",
+                          "unit": "mm",
+                          "priorValue": 10,
+                          "currentValue": 12.5,
+                          "changeValue": 2.5,
+                          "changePct": 25
+                        }
+                      ]
+                    }
+                  ],
+                  "matchedCount": 1,
+                  "unmatchedCount": 0
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorComparisonResponse"
+                },
+                "example": {
+                  "rows": [
+                    {
+                      "currentCandidateId": "c1",
+                      "priorCandidateId": "p1",
+                      "label": "RUL nodule",
+                      "trackingId": "NEW-1",
+                      "matchStatus": "matched",
+                      "matchedBy": "manualLink",
+                      "matchLabel": "Matched",
+                      "priorValue": 10,
+                      "currentValue": 12.5,
+                      "unit": "mm",
+                      "changeValue": 2.5,
+                      "changePct": 25,
+                      "measurements": [
+                        {
+                          "name": "diameter",
+                          "unit": "mm",
+                          "priorValue": 10,
+                          "currentValue": 12.5,
+                          "changeValue": 2.5,
+                          "changePct": 25
+                        }
+                      ]
+                    }
+                  ],
+                  "matchedCount": 1,
+                  "unmatchedCount": 0
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriorComparisonResponse"
+                },
+                "example": {
+                  "rows": [
+                    {
+                      "currentCandidateId": "c1",
+                      "priorCandidateId": "p1",
+                      "label": "RUL nodule",
+                      "trackingId": "NEW-1",
+                      "matchStatus": "matched",
+                      "matchedBy": "manualLink",
+                      "matchLabel": "Matched",
+                      "priorValue": 10,
+                      "currentValue": 12.5,
+                      "unit": "mm",
+                      "changeValue": 2.5,
+                      "changePct": 25,
+                      "measurements": [
+                        {
+                          "name": "diameter",
+                          "unit": "mm",
+                          "priorValue": 10,
+                          "currentValue": 12.5,
+                          "changeValue": 2.5,
+                          "changePct": 25
+                        }
+                      ]
+                    }
+                  ],
+                  "matchedCount": 1,
+                  "unmatchedCount": 0
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/StructuredReport/DicomSr/StowRs": {
       "post": {
         "tags": [
           "StructuredReport"
         ],
         "summary": "Store DICOM SR via STOW-RS",
-        "description": "Generates a TID 1500 DICOM SR and stores it to a configured DICOMweb STOW-RS archive. Paid workspaces only; write-back errors never un-sign the report. The response is 200 even when the archive rejects the SR or cannot be reached; check stored. See the [DICOM SR guide](/guides/dicom-sr).",
+        "description": "Generates a TID 1500 DICOM SR and stores it to a configured DICOMweb STOW-RS archive. Paid workspaces only; write-back errors never un-sign the report. Returns 400 with error study_instance_uid_required when no valid Study Instance UID is available.",
         "parameters": [
           {
             "name": "session",
@@ -7112,7 +7491,7 @@
         },
         "responses": {
           "200": {
-            "description": "Write-back result.",
+            "description": "Success",
             "content": {
               "text/plain": {
                 "schema": {
@@ -7121,8 +7500,8 @@
                 "example": {
                   "stored": true,
                   "statusCode": 200,
-                  "sopInstanceUid": "2.25.100000000000000000000000000000000000001",
-                  "seriesInstanceUid": "2.25.100000000000000000000000000000000000002",
+                  "sopInstanceUid": "1.3.6.1.4.1.68283.1.3.100000000000000000000000000000000000001",
+                  "seriesInstanceUid": "1.3.6.1.4.1.68283.1.3.100000000000000000000000000000000000002",
                   "sandbox": false,
                   "error": null
                 }
@@ -7134,8 +7513,8 @@
                 "example": {
                   "stored": true,
                   "statusCode": 200,
-                  "sopInstanceUid": "2.25.100000000000000000000000000000000000001",
-                  "seriesInstanceUid": "2.25.100000000000000000000000000000000000002",
+                  "sopInstanceUid": "1.3.6.1.4.1.68283.1.3.100000000000000000000000000000000000001",
+                  "seriesInstanceUid": "1.3.6.1.4.1.68283.1.3.100000000000000000000000000000000000002",
                   "sandbox": false,
                   "error": null
                 }
@@ -7147,8 +7526,8 @@
                 "example": {
                   "stored": true,
                   "statusCode": 200,
-                  "sopInstanceUid": "2.25.100000000000000000000000000000000000001",
-                  "seriesInstanceUid": "2.25.100000000000000000000000000000000000002",
+                  "sopInstanceUid": "1.3.6.1.4.1.68283.1.3.100000000000000000000000000000000000001",
+                  "seriesInstanceUid": "1.3.6.1.4.1.68283.1.3.100000000000000000000000000000000000002",
                   "sandbox": false,
                   "error": null
                 }
@@ -7207,16 +7586,6 @@
           },
           "500": {
             "description": "Server error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "STOW-RS write-back is not configured on the server.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8316,6 +8685,182 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/StructuredReportTemplate/Recommend": {
+      "post": {
+        "tags": [
+          "StructuredReportTemplate"
+        ],
+        "summary": "Recommend report templates",
+        "description": "Returns up to 3 ranked published templates matching non-PHI study metadata and/or optional technique text.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateRecommendRequest"
+              },
+              "example": {
+                "studyContext": {
+                  "modality": "CT",
+                  "modalitiesInStudy": [
+                    "CT"
+                  ],
+                  "bodyPartExamined": "CHEST",
+                  "studyDescription": "CT CHEST WITH CONTRAST",
+                  "seriesDescription": "AXIAL LUNG",
+                  "requestedProcedureDescription": "CT CHEST W CONTRAST"
+                },
+                "technique": "CT chest with intravenous contrast"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateRecommendRequest"
+              },
+              "example": {
+                "studyContext": {
+                  "modality": "CT",
+                  "modalitiesInStudy": [
+                    "CT"
+                  ],
+                  "bodyPartExamined": "CHEST",
+                  "studyDescription": "CT CHEST WITH CONTRAST",
+                  "seriesDescription": "AXIAL LUNG",
+                  "requestedProcedureDescription": "CT CHEST W CONTRAST"
+                },
+                "technique": "CT chest with intravenous contrast"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateRecommendRequest"
+              },
+              "example": {
+                "studyContext": {
+                  "modality": "CT",
+                  "modalitiesInStudy": [
+                    "CT"
+                  ],
+                  "bodyPartExamined": "CHEST",
+                  "studyDescription": "CT CHEST WITH CONTRAST",
+                  "seriesDescription": "AXIAL LUNG",
+                  "requestedProcedureDescription": "CT CHEST W CONTRAST"
+                },
+                "technique": "CT chest with intravenous contrast"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRecommendResponse"
+                },
+                "example": {
+                  "recommendations": [
+                    {
+                      "templateId": "ct-chest-001",
+                      "name": "CT Chest",
+                      "confidence": "high"
+                    }
+                  ]
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRecommendResponse"
+                },
+                "example": {
+                  "recommendations": [
+                    {
+                      "templateId": "ct-chest-001",
+                      "name": "CT Chest",
+                      "confidence": "high"
+                    }
+                  ]
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateRecommendResponse"
+                },
+                "example": {
+                  "recommendations": [
+                    {
+                      "templateId": "ct-chest-001",
+                      "name": "CT Chest",
+                      "confidence": "high"
+                    }
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad request",
@@ -10650,6 +11195,9 @@
           "unit": {
             "type": "string",
             "nullable": true
+          },
+          "conceptCode": {
+            "$ref": "#/components/schemas/MeasurementConceptCode"
           }
         },
         "additionalProperties": false
@@ -10769,8 +11317,7 @@
           },
           "patientBirthDate": {
             "type": "string",
-            "nullable": true,
-            "description": "DICOM DA format (YYYYMMDD)."
+            "nullable": true
           },
           "patientSex": {
             "type": "string",
@@ -10778,13 +11325,11 @@
           },
           "studyDate": {
             "type": "string",
-            "nullable": true,
-            "description": "DICOM DA format (YYYYMMDD)."
+            "nullable": true
           },
           "studyTime": {
             "type": "string",
-            "nullable": true,
-            "description": "DICOM TM format (HHMMSS)."
+            "nullable": true
           },
           "studyDescription": {
             "type": "string",
@@ -10799,42 +11344,47 @@
             "additionalProperties": {
               "type": "string"
             },
-            "nullable": true,
-            "description": "Map of referenced SOP Instance UID to SOP Class UID."
+            "nullable": true
+          },
+          "seriesInstanceUids": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "frameOfReferenceUids": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
-        "additionalProperties": false,
-        "nullable": true,
-        "description": "Optional study and patient metadata supplied by the viewer, used when the report has no order header. Values are written as given and never invented when missing."
+        "additionalProperties": false
       },
       "DicomSrExportRequest": {
         "type": "object",
         "properties": {
           "structuredReportId": {
             "type": "string",
-            "nullable": true,
-            "description": "The report to export."
+            "nullable": true
           },
           "metadata": {
             "$ref": "#/components/schemas/DicomSrExportMetadata"
           }
         },
-        "additionalProperties": false,
-        "required": [
-          "structuredReportId"
-        ]
+        "additionalProperties": false
       },
       "DicomSrStowRsOutcome": {
         "type": "object",
         "properties": {
           "stored": {
-            "type": "boolean",
-            "description": "true when the archive accepted the SR."
+            "type": "boolean"
           },
           "statusCode": {
             "type": "integer",
-            "format": "int32",
-            "description": "HTTP status from the archive, or 400 for an invalid URL and 502 when the archive could not be reached."
+            "format": "int32"
           },
           "sopInstanceUid": {
             "type": "string",
@@ -10845,8 +11395,7 @@
             "nullable": true
           },
           "sandbox": {
-            "type": "boolean",
-            "description": "true when the SR carries the Sandbox watermark."
+            "type": "boolean"
           },
           "error": {
             "type": "string",
@@ -10860,28 +11409,21 @@
         "properties": {
           "structuredReportId": {
             "type": "string",
-            "nullable": true,
-            "description": "The report to export."
+            "nullable": true
           },
           "stowRsUrl": {
             "type": "string",
-            "nullable": true,
-            "description": "The archive's DICOMweb base URL. Must be an https:// URL."
+            "nullable": true
           },
           "authorizationHeader": {
             "type": "string",
-            "nullable": true,
-            "description": "Optional Authorization header value sent to the archive, for example a user-delegated Bearer token. A value containing a line break is refused."
+            "nullable": true
           },
           "metadata": {
             "$ref": "#/components/schemas/DicomSrExportMetadata"
           }
         },
-        "additionalProperties": false,
-        "required": [
-          "structuredReportId",
-          "stowRsUrl"
-        ]
+        "additionalProperties": false
       },
       "DocumentErrorResponse": {
         "type": "object",
@@ -11458,7 +12000,7 @@
             "nullable": true
           },
           "original": {
-            "$ref": "#/components/schemas/ReviewOriginalSnapshot"
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -11501,6 +12043,24 @@
             "nullable": true
           },
           "versionId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FhircastReferences": {
+        "type": "object",
+        "properties": {
+          "hubId": {
+            "type": "string",
+            "nullable": true
+          },
+          "patientReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "imagingStudyReference": {
             "type": "string",
             "nullable": true
           }
@@ -11784,6 +12344,24 @@
         },
         "additionalProperties": false
       },
+      "MeasurementConceptCode": {
+        "type": "object",
+        "properties": {
+          "scheme": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "meaning": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ModelProvenance": {
         "type": "object",
         "properties": {
@@ -11913,6 +12491,31 @@
           "location": {
             "type": "string",
             "nullable": true
+          },
+          "findingSite": {
+            "type": "string",
+            "nullable": true
+          },
+          "findingSiteCode": {
+            "$ref": "#/components/schemas/MeasurementConceptCode"
+          },
+          "laterality": {
+            "type": "string",
+            "nullable": true
+          },
+          "findingType": {
+            "type": "string",
+            "nullable": true
+          },
+          "modality": {
+            "type": "string",
+            "nullable": true
+          },
+          "position": {
+            "$ref": "#/components/schemas/PriorComparisonPosition"
+          },
+          "priorLink": {
+            "$ref": "#/components/schemas/PriorLesionLink"
           }
         },
         "additionalProperties": false
@@ -11950,6 +12553,27 @@
         },
         "additionalProperties": false
       },
+      "PriorComparisonPosition": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "y": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "slice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "PriorComparisonRequest": {
         "type": "object",
         "properties": {
@@ -11974,6 +12598,13 @@
           "currentReportId": {
             "type": "string",
             "nullable": true
+          },
+          "manualLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriorLesionLinkDecision"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -11993,6 +12624,10 @@
             "format": "int32"
           },
           "unmatchedCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "suggestedCount": {
             "type": "integer",
             "format": "int32"
           }
@@ -12063,6 +12698,158 @@
             "items": {
               "$ref": "#/components/schemas/PriorComparisonMeasurementDelta"
             },
+            "nullable": true
+          },
+          "suggestedPriorMatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedPriorMatch"
+            },
+            "nullable": true
+          },
+          "suggestionAmbiguous": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "rejectedPriorCandidateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "availablePriorLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriorLinkOption"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PriorLesionLink": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "nullable": true
+          },
+          "priorCandidateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "priorTrackingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "priorTrackingUniqueIdentifier": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectedPriorCandidateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "linkedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "linkedAtUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PriorLesionLinkDecision": {
+        "type": "object",
+        "properties": {
+          "currentCandidateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "nullable": true
+          },
+          "priorCandidateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "priorTrackingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "priorTrackingUniqueIdentifier": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectedPriorCandidateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PriorLesionLinkRequest": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "nullable": true
+          },
+          "currentItemId": {
+            "type": "string",
+            "nullable": true
+          },
+          "decision": {
+            "type": "string",
+            "nullable": true
+          },
+          "priorCandidateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "priorTrackingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "priorTrackingUniqueIdentifier": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "PriorLinkOption": {
+        "type": "object",
+        "properties": {
+          "priorCandidateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "trackingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "trackingUniqueIdentifier": {
+            "type": "string",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
             "nullable": true
           }
         },
@@ -12247,6 +13034,9 @@
             },
             "nullable": true
           },
+          "fhircastReferences": {
+            "$ref": "#/components/schemas/ReportFhircastReferences"
+          },
           "bodyHtml": {
             "type": "string",
             "description": "The report body: the saved text under the report header (Indication, Technique, Findings, Impression). Same value as letterHtml.",
@@ -12324,6 +13114,24 @@
         },
         "additionalProperties": false
       },
+      "ReportFhircastReferences": {
+        "type": "object",
+        "properties": {
+          "hubId": {
+            "type": "string",
+            "nullable": true
+          },
+          "patientReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "imagingStudyReference": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ReportFinding": {
         "type": "object",
         "properties": {
@@ -12347,8 +13155,7 @@
           },
           "source": {
             "type": "string",
-            "nullable": true,
-            "description": "Where the item came from, for example dictation, user, template, or DicomSr for an unverified candidate imported from a DICOM SR."
+            "nullable": true
           },
           "provenance": {
             "$ref": "#/components/schemas/ModelProvenance"
@@ -12375,6 +13182,9 @@
           },
           "location": {
             "$ref": "#/components/schemas/ExternalAiLocation"
+          },
+          "priorLink": {
+            "$ref": "#/components/schemas/PriorLesionLink"
           },
           "organ": {
             "type": "string",
@@ -12454,8 +13264,7 @@
           },
           "source": {
             "type": "string",
-            "nullable": true,
-            "description": "Where the item came from, for example dictation, user, template, or DicomSr for an unverified candidate imported from a DICOM SR."
+            "nullable": true
           },
           "provenance": {
             "$ref": "#/components/schemas/ModelProvenance"
@@ -12482,6 +13291,9 @@
           },
           "location": {
             "$ref": "#/components/schemas/ExternalAiLocation"
+          },
+          "priorLink": {
+            "$ref": "#/components/schemas/PriorLesionLink"
           },
           "imageId": {
             "type": "string",
@@ -12521,8 +13333,7 @@
           },
           "source": {
             "type": "string",
-            "nullable": true,
-            "description": "Where the item came from, for example dictation, user, template, or DicomSr for an unverified candidate imported from a DICOM SR."
+            "nullable": true
           },
           "provenance": {
             "$ref": "#/components/schemas/ModelProvenance"
@@ -12549,6 +13360,9 @@
           },
           "location": {
             "$ref": "#/components/schemas/ExternalAiLocation"
+          },
+          "priorLink": {
+            "$ref": "#/components/schemas/PriorLesionLink"
           }
         },
         "additionalProperties": false
@@ -12594,8 +13408,7 @@
           },
           "source": {
             "type": "string",
-            "nullable": true,
-            "description": "Optional origin update. On a DicomSr or ExternalAi candidate, sending source: \"User\" without review acts as Accept, or as Edit when the content changed. The stored source itself stays unchanged, and the decision is recorded in review. An unknown source is rejected."
+            "nullable": true
           },
           "provenance": {
             "$ref": "#/components/schemas/ModelProvenance"
@@ -12672,8 +13485,7 @@
           },
           "source": {
             "type": "string",
-            "nullable": true,
-            "description": "Where the item came from, for example dictation, user, template, or DicomSr for an unverified candidate imported from a DICOM SR."
+            "nullable": true
           },
           "provenance": {
             "$ref": "#/components/schemas/ModelProvenance"
@@ -12700,6 +13512,9 @@
           },
           "location": {
             "$ref": "#/components/schemas/ExternalAiLocation"
+          },
+          "priorLink": {
+            "$ref": "#/components/schemas/PriorLesionLink"
           },
           "imageId": {
             "type": "string",
@@ -12745,6 +13560,10 @@
             "nullable": true
           },
           "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "modality": {
             "type": "string",
             "nullable": true
           },
@@ -12914,6 +13733,9 @@
           "clientId": {
             "type": "string",
             "nullable": true
+          },
+          "fhircastReferences": {
+            "$ref": "#/components/schemas/FhircastReferences"
           }
         },
         "additionalProperties": false
@@ -13254,6 +14076,57 @@
         },
         "additionalProperties": false
       },
+      "SuggestedPriorMatch": {
+        "type": "object",
+        "properties": {
+          "priorCandidateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "trackingId": {
+            "type": "string",
+            "nullable": true
+          },
+          "trackingUniqueIdentifier": {
+            "type": "string",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "nullable": true
+          },
+          "rank": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          },
+          "confidence": {
+            "type": "string",
+            "nullable": true
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "contested": {
+            "type": "boolean"
+          },
+          "ambiguous": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
       "TemplateCommandModel": {
         "type": "object",
         "properties": {
@@ -13301,6 +14174,108 @@
         },
         "additionalProperties": false
       },
+      "TemplateRecommendCandidate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "modality": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TemplateRecommendRequest": {
+        "type": "object",
+        "properties": {
+          "studyContext": {
+            "$ref": "#/components/schemas/TemplateRecommendStudyContext"
+          },
+          "technique": {
+            "type": "string",
+            "nullable": true
+          },
+          "templates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateRecommendCandidate"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TemplateRecommendResponse": {
+        "type": "object",
+        "properties": {
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateRecommendation"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TemplateRecommendStudyContext": {
+        "type": "object",
+        "properties": {
+          "modality": {
+            "type": "string",
+            "nullable": true
+          },
+          "modalitiesInStudy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "bodyPartExamined": {
+            "type": "string",
+            "nullable": true
+          },
+          "studyDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "seriesDescription": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestedProcedureDescription": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TemplateRecommendation": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "confidence": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "TemplateReportItemsData": {
         "type": "object",
         "properties": {
@@ -13327,6 +14302,13 @@
           },
           "allowZeroFindings": {
             "type": "boolean"
+          },
+          "comparisonFacts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false

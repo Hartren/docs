@@ -39,7 +39,9 @@ The request body is:
 | `structuredReportId` | string | Required. The report to export. |
 | `metadata` | object | Optional study and patient metadata supplied by the viewer, used when the report has no order header. Values are written as given and never invented when missing. |
 
-`metadata` accepts `studyInstanceUid`, `accessionNumber`, `patientName`, `patientId`, `patientBirthDate`, `patientSex`, `studyDate`, `studyTime`, `studyDescription`, `frameOfReferenceUid`, and `sopClassUids` (a map of referenced SOP Instance UID to SOP Class UID).
+`metadata` accepts `studyInstanceUid`, `accessionNumber`, `patientName`, `patientId`, `patientBirthDate`, `patientSex`, `studyDate`, `studyTime`, `studyDescription`, `frameOfReferenceUid`, `sopClassUids` (a map of referenced SOP Instance UID to SOP Class UID), `seriesInstanceUids` and `frameOfReferenceUids` (maps keyed by SOP Instance UID).
+
+The export needs a valid Study Instance UID, from the report, or from a measurement's Study UID, before falling back to `metadata.studyInstanceUid`. Without one, both export endpoints return `400` with the error `study_instance_uid_required`.
 
 The response is the binary file. Response headers:
 
@@ -55,7 +57,7 @@ The response is the binary file. Response headers:
 | Status | Meaning |
 |---|---|
 | `200` | The SR file. |
-| `400` | `structuredReportId` is missing. |
+| `400` | `structuredReportId` is missing, or no valid Study Instance UID is available (`study_instance_uid_required`). |
 | `401` / `403` | Not signed in, or the token lacks reporting access. |
 | `404` | Report not found. |
 
@@ -65,22 +67,43 @@ In the Reporting UI, the file is available as **DICOM SR** in the Download menu.
 
 The file is a DICOM Comprehensive 3D SR (SOP Class UID `1.2.840.10008.5.1.4.1.1.88.34`) encoded as Explicit VR Little Endian, with the root template TID 1500 (*Imaging Measurement Report*).
 
-- **Observation context.** Two observers are recorded. The first is a *Person* observer; when the report has an author, the author's name is written as the Person Observer Name. The second is a *Device* observer (TID 1004, Device Observer Identifying Attributes) that identifies Hartren Reporting: Device Observer UID `2.25.167005870502236183675450677396692496664`, Device Observer Name `Hartren Reporting`, Device Observer Manufacturer `Hartren`, and Device Observer Model Name `Hartren Reporting`.
+- **Observation context.** Two observers are recorded. The first is a *Person* observer; when the report has an author, the author's name is written as the Person Observer Name. The second is a *Device* observer (TID 1004, Device Observer Identifying Attributes) that identifies Hartren Reporting: Device Observer UID `1.3.6.1.4.1.68283.1.2`, Device Observer Name `Hartren Reporting`, Device Observer Manufacturer `Hartren`, and Device Observer Model Name `Hartren Reporting`.
 - **Image Library.** Every image referenced by a measurement or by a finding-measurement link is listed once. Rejected links are skipped, and on a signed report only confirmed (`linked`) links are used.
 - **Imaging Measurements.** Each measurement becomes a Measurement Group with:
   - a **Tracking Identifier**: the measurement's stored tracking id; if there is none, the measurement name when it is not a generic tool name (such as `Length`, `Bidirectional`, or `EllipticalROI`); otherwise a short label taken from the linked finding; otherwise the measurement's item id; otherwise `Measurement <n>`;
-  - a **Tracking Unique Identifier**, always written: the measurement's stored UID when it has a valid one, otherwise a deterministic `2.25` UID derived (SHA-256) from the report id and the measurement's item id, or from its position when it has no item id. Exporting the same report again gives each measurement the same Tracking Unique Identifier;
-  - a **Finding** text: the text of the finding linked to that measurement, or the measurement name and location when there is no link;
-  - the numeric value with its UCUM unit, inferred from the measurement's 3D spatial coordinates (`SCOORD3D`) and/or the referenced image. A measurement without a numeric value is written as a comment.
+  - a **Tracking Unique Identifier**, always written: the measurement's stored UID when it has a valid one, otherwise a deterministic UID under the registered Hartren OID root (`1.3.6.1.4.1.68283.1.4.N`) derived (SHA-256) from the report id and the measurement's item id, or from its position when it has no item id. Exporting the same report again gives each measurement the same Tracking Unique Identifier;
+  - a **Comment** (121106, DCM) text: the text of the finding linked to that measurement, or the measurement name and location when there is no link. Earlier exports wrote this text as Finding (121071, DCM);
+  - the numeric value with its UCUM unit. Long Axis, Short Axis and SUV use their own concepts and units, and a bidirectional measurement is written as both axes;
+  - the measurement's spatial coordinates: 2D `SCOORD` with `SELECTED FROM` the source image when the measurement lies on one image (the default), otherwise `SCOORD3D` when a Frame of Reference UID is known, otherwise only the referenced image. Each measurement has one inference source;
+  - the structured Finding Site code of the measurement, when it has one.
+  - A measurement without a numeric value is written as a comment.
   - A confirmed link whose measurement row was deleted is still exported, from the link's saved snapshot.
-- **Qualitative Evaluations.** The report's findings (a finding already written as the **Finding** of a linked measurement is not repeated), impressions, and recommendations, followed by the report body as plain text, split by section: procedure or technique as *Current Procedure Descriptions*, clinical information, indication, or history as *History*, comparison as *Previous Findings*, and other sections as comments titled with the section name. The body's Findings section is included only when the report has no finding items, and its Impression and Recommendation sections only when the report has no impression or recommendation items. Key image sections are left out. Repeated section headings and empty labels are removed.
-- **Completion and verification.** A signed report is `COMPLETE` / `VERIFIED`; an unsigned report is `PARTIAL` / `UNVERIFIED`.
-- **Identifiers.** Patient name, patient id, accession number, Study Instance UID, and referenced SOP UIDs are copied from the report, its order header, or `metadata`; missing values are left empty. Study Date and Study Time come from `metadata` when given, otherwise they are the export date and time (UTC). Patient birth date, patient sex, and study description come from `metadata` only. New series and SOP Instance UIDs for the SR are generated under the `2.25` UUID root.
+- **Qualitative Evaluations.** The report's findings (a finding already written as the **Comment** of a linked measurement is not repeated), impressions, and recommendations, followed by the report body as plain text, split by section: procedure or technique as *Current Procedure Descriptions*, clinical information, indication, or history as *History*, comparison as *Previous Findings*, and other sections as comments titled with the section name. The body's Findings section is included only when the report has no finding items, and its Impression and Recommendation sections only when the report has no impression or recommendation items. Key image sections are left out. Repeated section headings and empty labels are removed.
+- **Completion and verification.** A signed report is `COMPLETE` / `UNVERIFIED`; an unsigned report is `PARTIAL` / `UNVERIFIED`. Signed exports are not marked `VERIFIED`, because verification requires a verifying observer and organization, which the export does not record.
+- **Identifiers.** Patient name, patient id, accession number, Study Instance UID, and referenced SOP UIDs are copied from the report, its order header, or `metadata`; missing values are left empty. Study Date and Study Time come from `metadata` when given, otherwise they are the export date and time (UTC). Patient birth date, patient sex, and study description come from `metadata` only. The UIDs Hartren generates use the registered Hartren OID root `1.3.6.1.4.1.68283` (see [Hartren DICOM UID root](#hartren-dicom-uid-root)).
 - **Sandbox.** An SR exported from a Sandbox tenant carries `SANDBOX — NOT FOR CLINICAL USE` as a top-level comment and in the series description. See [Sandbox](/guides/sandbox).
 
-### OHIF: client-side display set on Sign
+### Hartren DICOM UID root
 
-In the OHIF Reporting panel, signing the report also builds the TID 1500 SR and adds it to the viewer as a client-side SR display set (display set id `hartren-sr-<reportId>`). Nothing is written to the PACS for this: it works in the Playground, the Sandbox, and with read-only archives. Downloading **DICOM SR** from the Download menu mounts the same display set. If the display set cannot be mounted, the panel shows a warning and the report stays signed.
+Hartren LLC is registered with IANA as Private Enterprise Number 68283. DICOM SR exports derive every UID that Hartren generates from the registered root `1.3.6.1.4.1.68283`:
+
+| OID | Use |
+|---|---|
+| `1.3.6.1.4.1.68283` | Hartren LLC (IANA PEN 68283) |
+| `1.3.6.1.4.1.68283.1` | DICOM |
+| `1.3.6.1.4.1.68283.1.1` | Implementation Class UID (0002,0012), Implementation Version Name `HARTREN_SR_1` |
+| `1.3.6.1.4.1.68283.1.2` | Device Observer UID (121012, DCM), Hartren Reporting |
+| `1.3.6.1.4.1.68283.1.3.N` | Generated SR SOP Instance UID and Series Instance UID (random `N`) |
+| `1.3.6.1.4.1.68283.1.4.N` | Generated Tracking Unique Identifier (112040, DCM) for a measurement without a stored Tracking UID (deterministic `N`) |
+| `1.3.6.1.4.1.68283.2` and above | Unassigned, reserved for future Hartren use |
+
+`N` is a 128-bit unsigned integer written in decimal, so a generated UID is at most 61 characters. A derived Tracking UID is deterministic: exporting the same report again gives each measurement the same Tracking UID. A Tracking UID already stored on a measurement is written unchanged. Study Instance UIDs and referenced image UIDs come from the study and are never generated or changed.
+
+Earlier exports used `2.25.<UUID>` UIDs, with Implementation Class UID `2.25.248914056235147539249431297630512183101` and Device Observer UID `2.25.167005870502236183675450677396692496664`. Import recognizes Hartren exports by either Device Observer UID.
+
+### OHIF: DICOM SR on Sign
+
+In the OHIF Reporting panel, signing the report does not add the generated SR to the viewer's display sets. When STOW-RS write-back is configured, it runs after Sign. Downloading **DICOM SR** from the Download menu saves the file.
 
 
 ### Optional STOW-RS write-back
@@ -111,8 +134,8 @@ The response is JSON:
 {
   "stored": true,
   "statusCode": 200,
-  "sopInstanceUid": "2.25.100000000000000000000000000000000000001",
-  "seriesInstanceUid": "2.25.100000000000000000000000000000000000002",
+  "sopInstanceUid": "1.3.6.1.4.1.68283.1.3.100000000000000000000000000000000000001",
+  "seriesInstanceUid": "1.3.6.1.4.1.68283.1.3.100000000000000000000000000000000000002",
   "sandbox": false,
   "error": null
 }
@@ -121,7 +144,7 @@ The response is JSON:
 | Status | Meaning |
 |---|---|
 | `200` | The request was processed. Check `stored`: it is `false` when the URL is not `https://` (`statusCode` `400`), the archive rejected the SR (`statusCode` is the archive's status), or the archive could not be reached (`statusCode` `502`). `error` explains why. |
-| `400` | `structuredReportId` or `stowRsUrl` is missing. |
+| `400` | `structuredReportId` or `stowRsUrl` is missing, or no valid Study Instance UID is available (`study_instance_uid_required`). |
 | `403` | STOW-RS write-back is not included in the workspace's plan, or the tenant is a Sandbox tenant. The body is `{ "error": "plan_required", "message": ... }`. |
 | `404` | Report not found. |
 | `503` | STOW-RS write-back is not configured on the server. The body is `{ "error": "stow_rs_unavailable", "message": ... }`. |
@@ -144,6 +167,8 @@ Import runs in the browser: the `.dcm` file is parsed locally and is not uploade
 ### Import into Report Data
 
 In the Reporting UI, drop or choose a `.dcm` file in the **DICOM SR import** area of Report Data. Each measurement and qualitative finding from a TID 1500 SR is added as an **unverified candidate** item with `source: "DicomSr"`, shown with a **From DICOM SR** badge.
+
+TID 1500 import reads finding text written as Finding (121071, DCM) and, for Hartren exports, finding text written as Comment (121106, DCM). Imported measurements keep their series from the evidence sequence, their geometry, and their Long Axis, Short Axis or SUV concept.
 
 Each imported candidate starts with `review.state: "pending"`. The clinician then reviews each candidate:
 

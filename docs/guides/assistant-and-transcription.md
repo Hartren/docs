@@ -20,6 +20,10 @@ Drafts assist; a human clinician reviews and signs every report.
 | `POST /api/speech/filetranscription` | Transcribes an uploaded audio file. |
 | `/ws/speech/transcribe` | WebSocket for live dictation. |
 
+### Replacing the chat composer
+
+The `AssistantChat` component in `@hartren/reporting-ui` accepts an optional `composerReplacement` (`React.ReactNode`). When it is set, that content is shown in place of the composer, the message history stays visible, and sending and audio upload are not offered. When it is unset, the composer is unchanged. The OHIF Reporting panel uses it to show the signed-report message in place of the chat input.
+
 ## Session authentication
 
 Assistant calls use the same bearer tokens as the rest of the API. Mint short-lived tokens on your backend and hand them to the browser with [`@hartren/auth`](/guides/keys-and-auth); never ship a long-lived personal access token in browser code.
