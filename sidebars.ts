@@ -38,6 +38,7 @@ const sidebars: SidebarsConfig = {
         "guides/assistant-and-transcription",
         "guides/documents-and-export",
         "guides/dicom-sr",
+        "guides/report-check",
         "guides/external-image-ai",
         "guides/longitudinal-comparison",
       ],
