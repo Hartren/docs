@@ -31,6 +31,7 @@
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@docusaurus/tsconfig": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
+    "cheerio": "1.1.2",
     "typescript": "~5.8.3"
   }
 }

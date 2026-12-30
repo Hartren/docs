@@ -25,3 +25,9 @@ Then regenerate and build:
 npm run gen-api
 npm run build
 ```
+
+## Search
+
+Both `npm run build` and `npm run build:prod` generate `build/search-index.json` automatically. The index includes the rendered content of guides and SDK documentation, plus the methods, paths, tags, parameters, and request and response fields from the OpenAPI specification. Open search with the navbar button or **Cmd/Ctrl+K**.
+
+The search index is generated for production builds. To try search locally, build the site and serve the `build` directory with a static web server.
